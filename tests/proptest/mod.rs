@@ -508,7 +508,6 @@ proptest! {
         // This should not panic
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
         prop_assert!(sts.metadata.name.is_some());
-        prop_assert!(sts.spec.is_some());
     }
 
     /// Property: Valid specs always generate Patroni config without panicking
@@ -623,7 +622,7 @@ proptest! {
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
         prop_assert_eq!(
-            sts.spec.as_ref().unwrap().replicas,
+            sts.spec.replicas,
             Some(replicas),
             "StatefulSet replicas should match spec"
         );
@@ -826,7 +825,7 @@ proptest! {
         if scaled_object::is_keda_managing_replicas(&cluster) {
             let sts = patroni::generate_patroni_statefulset(&cluster, true, false);
             prop_assert!(
-                sts.spec.as_ref().unwrap().replicas.is_none(),
+                sts.spec.replicas.is_none(),
                 "StatefulSet should have no replicas when KEDA manages"
             );
         }

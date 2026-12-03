@@ -563,7 +563,7 @@ pub fn generate_pgbouncer_deployment(
             owner_references: Some(vec![owner_reference(cluster)]),
             ..Default::default()
         },
-        spec: Some(DeploymentSpec {
+        spec: DeploymentSpec {
             replicas: Some(replicas),
             // Selector keeps the historical base labels (without pooler-type):
             // Deployment selectors are immutable, and a subset of the pod
@@ -601,7 +601,7 @@ pub fn generate_pgbouncer_deployment(
                 }),
             },
             ..Default::default()
-        }),
+        },
         ..Default::default()
     }
 }
@@ -892,7 +892,7 @@ pub fn generate_pgbouncer_replica_deployment(
             owner_references: Some(vec![owner_reference(cluster)]),
             ..Default::default()
         },
-        spec: Some(DeploymentSpec {
+        spec: DeploymentSpec {
             replicas: Some(replicas),
             selector: LabelSelector {
                 match_labels: Some(labels.clone()),
@@ -926,7 +926,7 @@ pub fn generate_pgbouncer_replica_deployment(
                 }),
             },
             ..Default::default()
-        }),
+        },
         ..Default::default()
     }
 }

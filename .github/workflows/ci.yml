@@ -72,7 +72,7 @@ jobs:
       - name: Helm Lint
         run: helm lint ./charts/postgres-operator
       - name: Helm Template
-        run: helm template test-release ./charts/postgres-operator --kube-version 1.35.0 > /dev/null
+        run: helm template test-release ./charts/postgres-operator --kube-version 1.37.0 > /dev/null
       - name: Install kubeconform
         env:
           KUBECONFORM_VERSION: v0.6.7
@@ -87,5 +87,5 @@ jobs:
           sudo mv kubeconform /usr/local/bin/
       - name: Validate CRDs with kubeconform
         run: |
-          helm template test-release ./charts/postgres-operator --kube-version 1.35.0 | \
-            kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.35.0 -summary
+          helm template test-release ./charts/postgres-operator --kube-version 1.37.0 | \
+            kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.37.0 -summary

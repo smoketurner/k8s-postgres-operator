@@ -17,7 +17,7 @@ A Kubernetes operator for managing PostgreSQL clusters with high availability us
 
 ## Prerequisites
 
-- Kubernetes 1.35+
+- Kubernetes 1.37+
 - kubectl configured to access your cluster
 - [cert-manager](https://cert-manager.io/) v1.0+ (required for TLS certificate management)
 

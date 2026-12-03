@@ -1732,7 +1732,7 @@ async fn get_statefulset_status(api: &Api<StatefulSet>, name: &str) -> (i32, i32
                 .as_ref()
                 .and_then(|s| s.ready_replicas)
                 .unwrap_or(0);
-            let desired = sts.spec.as_ref().and_then(|s| s.replicas).unwrap_or(1);
+            let desired = sts.spec.replicas.unwrap_or(1);
             let primary_pod = if ready > 0 {
                 Some(format!("{}-0", name))
             } else {
@@ -2566,7 +2566,7 @@ async fn handle_deletion(cluster: &PostgresCluster, ctx: &Context, ns: &str) -> 
     let sts_api: Api<StatefulSet> = Api::namespaced(ctx.client.clone(), ns);
     match sts_api.get_opt(&name).await? {
         Some(sts) => {
-            let replicas = sts.spec.as_ref().and_then(|s| s.replicas).unwrap_or(0);
+            let replicas = sts.spec.replicas.unwrap_or(0);
             if replicas > 0 {
                 info!("Scaling down StatefulSet {} for deletion", name);
                 ctx.publish_normal_event(

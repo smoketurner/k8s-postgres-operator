@@ -885,7 +885,7 @@ pub fn generate_patroni_statefulset(
             owner_references: Some(vec![owner_reference(cluster)]),
             ..Default::default()
         },
-        spec: Some(StatefulSetSpec {
+        spec: StatefulSetSpec {
             service_name: Some(headless_service_name),
             replicas,
             selector: LabelSelector {
@@ -943,7 +943,7 @@ pub fn generate_patroni_statefulset(
                 },
             ),
             ..Default::default()
-        }),
+        },
         ..Default::default()
     }
 }
