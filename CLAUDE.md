@@ -11,8 +11,8 @@ A Kubernetes operator written in Rust that manages PostgreSQL clusters using Pat
 | Component | Minimum Version | Notes |
 |-----------|-----------------|-------|
 | Rust | 1.100.1+ | Edition 2024, MSRV enforced in `Cargo.toml` |
-| Kubernetes | 1.35+ | Required for in-place resize, pod generation tracking |
-| kube-rs | 5.x | With k8s-openapi 0.29 v1_36 (Kubernetes 1.36 native types, wire-compatible with 1.35+) |
+| Kubernetes | 1.37+ | In-place resize and pod generation tracking need 1.35+; types target 1.37 |
+| kube-rs | 5.x | With k8s-openapi 0.29 v1_37 (Kubernetes 1.37 native types) |
 | cert-manager | 1.0+ | Required for TLS certificate management |
 | Patroni | 3.0+ | Used via Spilo image |
 | PostgreSQL | 15, 16, 17, 18 | Supported versions in Spilo |
@@ -224,7 +224,7 @@ The operator leverages Kubernetes 1.35+ features for enhanced functionality:
 - Compare with `metadata.generation` to detect sync status
 - Enables precise detection of when pod changes are fully applied
 
-These features are available natively via k8s-openapi v1_36 (`ContainerResizePolicy`, `pod.status.resize`, `container_status.allocated_resources`).
+These features are available natively via k8s-openapi v1_37 (`ContainerResizePolicy`, `pod.status.resize`, `container_status.allocated_resources`).
 
 ## Patroni/Spilo Integration
 

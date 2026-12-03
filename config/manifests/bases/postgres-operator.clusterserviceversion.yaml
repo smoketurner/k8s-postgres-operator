@@ -96,7 +96,7 @@ spec:
 
     ## Prerequisites
     - **cert-manager** v1.0+ — required for webhook TLS and per-cluster PostgreSQL TLS
-    - **Kubernetes 1.35+**
+    - **Kubernetes 1.37+**
     - Optional: **Prometheus Operator** for ServiceMonitor generation
     - Optional: **KEDA** for replica auto-scaling
 
@@ -132,7 +132,7 @@ spec:
     name: smoketurner
     url: https://github.com/smoketurner
   maturity: alpha
-  minKubeVersion: 1.35.0
+  minKubeVersion: 1.37.0
   # Cluster-scoped operator: it watches every namespace by default but is also
   # happy installed into a single namespace (it'll only see resources there).
   installModes:

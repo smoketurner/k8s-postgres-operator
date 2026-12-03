@@ -126,7 +126,7 @@ impl ResourceAssertions {
     ) -> Result<StatefulSet, AssertionError> {
         let sts: StatefulSet = self.resource_exists(name).await?;
 
-        let replicas = sts.spec.as_ref().and_then(|s| s.replicas).unwrap_or(0);
+        let replicas = sts.spec.replicas.unwrap_or(0);
 
         if replicas != expected_replicas {
             return Err(AssertionError::ReplicaMismatch {

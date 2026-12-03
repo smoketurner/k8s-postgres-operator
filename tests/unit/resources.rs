@@ -32,7 +32,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let spec = sts.spec.as_ref().unwrap();
+        let spec = &sts.spec;
         assert_eq!(spec.replicas, Some(1));
     }
 
@@ -41,7 +41,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 3);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let spec = sts.spec.as_ref().unwrap();
+        let spec = &sts.spec;
         assert_eq!(spec.replicas, Some(3));
     }
 
@@ -82,7 +82,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let spec = sts.spec.as_ref().unwrap();
+        let spec = &sts.spec;
         let strategy = spec.update_strategy.as_ref().unwrap();
         assert_eq!(strategy.type_, Some("RollingUpdate".to_string()));
     }
@@ -92,7 +92,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let spec = sts.spec.as_ref().unwrap();
+        let spec = &sts.spec;
         let pod_spec = spec.template.spec.as_ref().unwrap();
         assert_eq!(
             pod_spec.service_account_name,
@@ -105,15 +105,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let containers = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &sts.spec.template.spec.as_ref().unwrap().containers;
         let ports = containers[0].ports.as_ref().unwrap();
 
         // Should have PostgreSQL and Patroni ports
@@ -129,15 +121,7 @@ mod patroni_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
 
         // Patroni uses HTTP probes against its REST API
         let readiness = container.readiness_probe.as_ref().unwrap();
@@ -177,7 +161,7 @@ mod patroni_statefulset_tests {
         cluster.spec.priority_class_name = Some("high-priority-db".to_string());
 
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
 
         let node_selector = pod_spec.node_selector.as_ref().unwrap();
         assert_eq!(node_selector.get("workload"), Some(&"database".to_string()));
@@ -200,7 +184,7 @@ mod patroni_statefulset_tests {
     fn scheduling_fields_absent_when_unset() {
         let cluster = create_test_cluster("default-sched", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
 
         assert!(pod_spec.node_selector.is_none());
         assert!(pod_spec.tolerations.is_none());
@@ -594,7 +578,7 @@ mod tls_statefulset_tests {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
         let volumes = pod_spec.volumes.as_ref().unwrap();
 
         // Without TLS, should have only the tmp volume (no tls-certs volume)
@@ -614,7 +598,7 @@ mod tls_statefulset_tests {
         let cluster = create_test_cluster_with_tls("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
         let volumes = pod_spec.volumes.as_ref().unwrap();
 
         // Should have tls-certs volume
@@ -634,15 +618,7 @@ mod tls_statefulset_tests {
         let cluster = create_test_cluster_with_tls("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let containers = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &sts.spec.template.spec.as_ref().unwrap().containers;
         let volume_mounts = containers[0].volume_mounts.as_ref().unwrap();
 
         // Should have tls-certs mount at /tls
@@ -657,15 +633,7 @@ mod tls_statefulset_tests {
         let cluster = create_test_cluster_with_tls("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let containers = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &sts.spec.template.spec.as_ref().unwrap().containers;
         let env_vars = containers[0].env.as_ref().unwrap();
 
         // Should have SSL_CERTIFICATE_FILE and SSL_PRIVATE_KEY_FILE env vars
@@ -685,15 +653,7 @@ mod tls_statefulset_tests {
         let cluster = create_test_cluster_with_tls("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
-        let containers = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &sts.spec.template.spec.as_ref().unwrap().containers;
         let env_vars = containers[0].env.as_ref().unwrap();
 
         // cert-manager always provides ca.crt in the same secret
@@ -724,7 +684,7 @@ mod pgbouncer_deployment_tests {
         let cluster = create_test_cluster_with_pgbouncer("my-cluster", "default", 3);
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let spec = deployment.spec.as_ref().unwrap();
+        let spec = &deployment.spec;
         assert_eq!(spec.replicas, Some(2));
     }
 
@@ -764,15 +724,7 @@ mod pgbouncer_deployment_tests {
         let cluster = create_test_cluster_with_pgbouncer("my-cluster", "default", 3);
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let containers = &deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &deployment.spec.template.spec.as_ref().unwrap().containers;
         let ports = containers[0].ports.as_ref().unwrap();
 
         assert_eq!(ports[0].container_port, 6432);
@@ -784,15 +736,7 @@ mod pgbouncer_deployment_tests {
         let cluster = create_test_cluster_with_pgbouncer("my-cluster", "default", 3);
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let container = &deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &deployment.spec.template.spec.as_ref().unwrap().containers[0];
 
         assert!(
             container.readiness_probe.is_some(),
@@ -809,15 +753,7 @@ mod pgbouncer_deployment_tests {
         let cluster = create_test_cluster_with_pgbouncer("my-cluster", "default", 3);
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let container = &deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &deployment.spec.template.spec.as_ref().unwrap().containers[0];
 
         let security = container.security_context.as_ref().unwrap();
         assert_eq!(security.run_as_non_root, Some(true));
@@ -1018,8 +954,6 @@ mod pgbouncer_service_tests {
 
         let replica_pod_labels = replica_deployment
             .spec
-            .as_ref()
-            .unwrap()
             .template
             .metadata
             .as_ref()
@@ -1044,8 +978,6 @@ mod pgbouncer_service_tests {
 
         let pod_labels = deployment
             .spec
-            .as_ref()
-            .unwrap()
             .template
             .metadata
             .as_ref()
@@ -1062,14 +994,7 @@ mod pgbouncer_service_tests {
             "primary pooler pods must match the primary Service selector"
         );
 
-        let dep_selector = deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .selector
-            .match_labels
-            .as_ref()
-            .unwrap();
+        let dep_selector = deployment.spec.selector.match_labels.as_ref().unwrap();
         assert!(
             dep_selector
                 .iter()
@@ -1161,14 +1086,7 @@ mod tls_pgbouncer_integration_tests {
             .build();
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let pod_spec = deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap();
+        let pod_spec = deployment.spec.template.spec.as_ref().unwrap();
         let volumes = pod_spec.volumes.as_ref().unwrap();
 
         // PgBouncer should also have TLS volume when TLS is enabled
@@ -1187,15 +1105,7 @@ mod tls_pgbouncer_integration_tests {
             .build();
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let containers = &deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers;
+        let containers = &deployment.spec.template.spec.as_ref().unwrap().containers;
         let env_vars = containers[0].env.as_ref().unwrap();
 
         // Should have TLS-related env vars
@@ -1220,28 +1130,28 @@ mod replica_count_tests {
     fn test_single_replica_statefulset() {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        assert_eq!(sts.spec.as_ref().unwrap().replicas, Some(1));
+        assert_eq!(sts.spec.replicas, Some(1));
     }
 
     #[test]
     fn test_two_replica_statefulset() {
         let cluster = create_test_cluster("my-cluster", "default", 2);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        assert_eq!(sts.spec.as_ref().unwrap().replicas, Some(2));
+        assert_eq!(sts.spec.replicas, Some(2));
     }
 
     #[test]
     fn test_five_replica_statefulset() {
         let cluster = create_test_cluster("my-cluster", "default", 5);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        assert_eq!(sts.spec.as_ref().unwrap().replicas, Some(5));
+        assert_eq!(sts.spec.replicas, Some(5));
     }
 
     #[test]
     fn test_ten_replica_statefulset() {
         let cluster = create_test_cluster("my-cluster", "default", 10);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        assert_eq!(sts.spec.as_ref().unwrap().replicas, Some(10));
+        assert_eq!(sts.spec.replicas, Some(10));
     }
 
     #[test]
@@ -1333,15 +1243,7 @@ mod resource_configuration_tests {
             .with_resources_full("100m", "128Mi", "500m", "512Mi")
             .build();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
         let resources = container.resources.as_ref().unwrap();
 
         let requests = resources.requests.as_ref().unwrap();
@@ -1359,15 +1261,7 @@ mod resource_configuration_tests {
             .with_resources_full("2", "4Gi", "4", "8Gi")
             .build();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
         let resources = container.resources.as_ref().unwrap();
 
         let requests = resources.requests.as_ref().unwrap();
@@ -1379,15 +1273,7 @@ mod resource_configuration_tests {
     fn test_no_resources() {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
         // Without resources, should either have None or empty resources
         // This test verifies no panic occurs when resources are not set
         let _ = container.resources.as_ref();
@@ -1407,13 +1293,7 @@ mod storage_class_tests {
             .with_storage("10Gi", None)
             .build();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let vct = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .volume_claim_templates
-            .as_ref()
-            .unwrap()[0];
+        let vct = &sts.spec.volume_claim_templates.as_ref().unwrap()[0];
         // When no storage class is specified, storageClassName should be None (uses cluster default)
         assert!(vct.spec.as_ref().unwrap().storage_class_name.is_none());
     }
@@ -1424,13 +1304,7 @@ mod storage_class_tests {
             .with_storage("10Gi", Some("fast-ssd"))
             .build();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let vct = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .volume_claim_templates
-            .as_ref()
-            .unwrap()[0];
+        let vct = &sts.spec.volume_claim_templates.as_ref().unwrap()[0];
         assert_eq!(
             vct.spec.as_ref().unwrap().storage_class_name,
             Some("fast-ssd".to_string())
@@ -1443,13 +1317,7 @@ mod storage_class_tests {
             .with_storage("100Gi", None)
             .build();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let vct = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .volume_claim_templates
-            .as_ref()
-            .unwrap()[0];
+        let vct = &sts.spec.volume_claim_templates.as_ref().unwrap()[0];
         let requests = vct
             .spec
             .as_ref()
@@ -1503,14 +1371,14 @@ mod production_configuration_tests {
     fn test_production_statefulset_replicas() {
         let cluster = create_production_cluster();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        assert_eq!(sts.spec.as_ref().unwrap().replicas, Some(3));
+        assert_eq!(sts.spec.replicas, Some(3));
     }
 
     #[test]
     fn test_production_statefulset_has_tls_volumes() {
         let cluster = create_production_cluster();
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
         let volumes = pod_spec.volumes.as_ref().unwrap();
 
         // With cert-manager, there's a single TLS secret containing cert, key, and CA
@@ -1533,7 +1401,7 @@ mod production_configuration_tests {
     fn test_production_pgbouncer_deployment() {
         let cluster = create_production_cluster();
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
-        assert_eq!(deployment.spec.as_ref().unwrap().replicas, Some(3));
+        assert_eq!(deployment.spec.replicas, Some(3));
     }
 
     #[test]
@@ -1644,7 +1512,7 @@ mod resource_panic_prevention_tests {
     fn test_tls_disabled_no_volumes() {
         let cluster = create_test_cluster("my-cluster", "default", 1);
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
-        let pod_spec = sts.spec.as_ref().unwrap().template.spec.as_ref().unwrap();
+        let pod_spec = sts.spec.template.spec.as_ref().unwrap();
 
         // Without TLS, should have no volumes or empty volumes
         if let Some(volumes) = &pod_spec.volumes {
@@ -1669,8 +1537,7 @@ mod resize_policy_tests {
         let sts = patroni::generate_patroni_statefulset(&cluster, false, false);
 
         // Verify the StatefulSet still has valid structure
-        assert!(sts.spec.is_some());
-        let spec = sts.spec.as_ref().unwrap();
+        let spec = &sts.spec;
         assert!(spec.template.spec.is_some());
 
         // Check resize_policy directly on the container
@@ -1702,15 +1569,7 @@ mod resize_policy_tests {
         // Generate with restart_on_resize = true
         let sts = patroni::generate_patroni_statefulset(&cluster, false, true);
 
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
 
         let resize_policy = container
             .resize_policy
@@ -1740,7 +1599,7 @@ mod resize_policy_tests {
 
         // Verify fields are present and valid
         assert!(sts.metadata.name.is_some());
-        assert_eq!(sts.spec.as_ref().and_then(|s| s.replicas), Some(3));
+        assert_eq!(sts.spec.replicas, Some(3));
     }
 
     #[test]
@@ -1761,15 +1620,7 @@ mod resize_policy_tests {
         // PgBouncer uses NotRequired by default (in-place resize)
         let deployment = pgbouncer::generate_pgbouncer_deployment(&cluster, false);
 
-        let container = &deployment
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &deployment.spec.template.spec.as_ref().unwrap().containers[0];
 
         let resize_policy = container
             .resize_policy
@@ -1805,7 +1656,7 @@ mod resize_policy_tests {
 
         // Verify fields are present and valid
         assert!(deployment.metadata.name.is_some());
-        assert_eq!(deployment.spec.as_ref().and_then(|s| s.replicas), Some(2));
+        assert_eq!(deployment.spec.replicas, Some(2));
     }
 
     #[test]
@@ -1832,15 +1683,7 @@ mod resize_policy_tests {
         let sts = patroni::generate_patroni_statefulset(&cluster, false, restart_on_resize);
 
         // Verify container still has resources
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
 
         assert!(container.resources.is_some());
         let resources = container.resources.as_ref().unwrap();
@@ -1870,15 +1713,7 @@ mod resize_policy_tests {
         let sts = patroni::generate_patroni_statefulset(&cluster, false, restart_on_resize);
 
         // Verify RestartContainer policy was applied via the container's resize_policy field
-        let container = &sts
-            .spec
-            .as_ref()
-            .unwrap()
-            .template
-            .spec
-            .as_ref()
-            .unwrap()
-            .containers[0];
+        let container = &sts.spec.template.spec.as_ref().unwrap().containers[0];
 
         let resize_policy = container
             .resize_policy

@@ -140,7 +140,7 @@ This is a Kubernetes operator for PostgreSQL using:
 - WAL-G for backups to S3/GCS/Azure; optional `pg_dumpall` CronJob for logical backups
 - PgBouncer for connection pooling
 - kube-rs 5.x in Rust
-- Target Kubernetes version: 1.35+
+- Target Kubernetes version: 1.37+
 
 Key CRDs at `postgres-operator.smoketurner.com/v1alpha1`:
 - `PostgresCluster`: Manages PostgreSQL clusters with HA

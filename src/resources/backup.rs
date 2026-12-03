@@ -499,9 +499,11 @@ pub fn generate_backup_volumes(cluster: &PostgresCluster) -> Vec<Volume> {
                     key: "pgp-key".to_string(),
                     path: "pgp-key".to_string(),
                     mode: Some(0o400),
+                    ..Default::default()
                 }]),
                 default_mode: Some(0o400),
                 optional: Some(false),
+                ..Default::default()
             }),
             ..Default::default()
         });
