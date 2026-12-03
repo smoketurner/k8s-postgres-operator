@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import filecmp
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -204,8 +205,6 @@ def patch_dockerfile(path: pathlib.Path) -> None:
     ``bundle/manifests`` / ``bundle/metadata`` relative paths so
     ``docker build -f bundle.Dockerfile .`` works from the repo root.
     """
-    import re
-
     text = path.read_text()
     text = re.sub(
         r"^COPY\s+\S+/bundle/manifests\s+/manifests/$",
@@ -266,12 +265,34 @@ def _diff(left: pathlib.Path, right: pathlib.Path) -> list[str]:
     return diff
 
 
+CREATED_AT_RE = re.compile(r'^(\s*createdAt:\s*)"[^"]*"\s*$', re.MULTILINE)
+
+
+def carry_created_at(committed_csv: pathlib.Path, generated_csv: pathlib.Path) -> None:
+    """Copy the committed CSV's ``createdAt`` into the regenerated CSV.
+
+    operator-sdk stamps ``createdAt`` with the current time on every run, so a
+    byte-for-byte comparison would always report drift. Only the timestamp is
+    carried over; every other line still has to match.
+    """
+    if not committed_csv.exists() or not generated_csv.exists():
+        return
+    committed = CREATED_AT_RE.search(committed_csv.read_text())
+    if committed is None:
+        return
+    generated_text = generated_csv.read_text()
+    generated_csv.write_text(
+        CREATED_AT_RE.sub(lambda _m: committed.group(0), generated_text, count=1)
+    )
+
+
 def cmd_check() -> int:
     with tempfile.TemporaryDirectory(prefix="bundle-check-") as tmp:
         tmp_root = pathlib.Path(tmp)
         expected_dir = tmp_root / "bundle"
         expected_dockerfile = tmp_root / "bundle.Dockerfile"
         regenerate(expected_dir, expected_dockerfile)
+        carry_created_at(CSV_FILE, expected_dir / CSV_FILE.relative_to(BUNDLE_DIR))
 
         drifted: list[str] = _diff(BUNDLE_DIR, expected_dir)
         if BUNDLE_DOCKERFILE.read_bytes() != expected_dockerfile.read_bytes():
