@@ -46,7 +46,7 @@ metadata:
       ]
     capabilities: Basic Install
     categories: Database
-    containerImage: ghcr.io/smoketurner/k8s-postgres-operator:0.2.0
+    containerImage: ghcr.io/smoketurner/k8s-postgres-operator:2026.12.1
     createdAt: "2026-06-08T18:42:39Z"
     description: |
       Manages PostgreSQL clusters using Spilo (Patroni + PostgreSQL + WAL-G)
@@ -57,7 +57,7 @@ metadata:
     operators.operatorframework.io/project_layout: unknown
     repository: https://github.com/smoketurner/k8s-postgres-operator
     support: https://github.com/smoketurner/k8s-postgres-operator/issues
-  name: postgres-operator.v0.2.0
+  name: postgres-operator.v2026.12.1
   namespace: placeholder
 spec:
   apiservicedefinitions: {}
@@ -373,7 +373,7 @@ spec:
                   valueFrom:
                     fieldRef:
                       fieldPath: metadata.namespace
-                image: ghcr.io/smoketurner/k8s-postgres-operator:0.2.0
+                image: ghcr.io/smoketurner/k8s-postgres-operator:2026.12.1
                 imagePullPolicy: Always
                 livenessProbe:
                   httpGet:
@@ -464,7 +464,7 @@ spec:
   provider:
     name: smoketurner
     url: https://github.com/smoketurner
-  version: 0.2.0
+  version: 2026.12.1
   webhookdefinitions:
   - admissionReviewVersions:
     - v1

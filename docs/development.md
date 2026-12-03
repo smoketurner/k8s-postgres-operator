@@ -8,7 +8,7 @@ This guide covers setting up a development environment and contributing to the P
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| Rust | 1.95+ | Build the operator (uses Rust 2024 edition) |
+| Rust | 1.100.1+ | Build the operator (uses Rust 2024 edition) |
 | Docker | 20.10+ | Build container images |
 | kubectl | 1.35+ | Interact with Kubernetes cluster |
 | kind/k3d/minikube | Latest | Local Kubernetes cluster (must support K8s 1.35+) |

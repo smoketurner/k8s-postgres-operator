@@ -139,7 +139,7 @@ This is a Kubernetes operator for PostgreSQL using:
 - Patroni/Spilo for HA (automatic failover via Kubernetes Endpoints DCS)
 - WAL-G for backups to S3/GCS/Azure; optional `pg_dumpall` CronJob for logical backups
 - PgBouncer for connection pooling
-- kube-rs 2.x in Rust
+- kube-rs 5.x in Rust
 - Target Kubernetes version: 1.35+
 
 Key CRDs at `postgres-operator.smoketurner.com/v1alpha1`:

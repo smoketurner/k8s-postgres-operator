@@ -4,7 +4,7 @@ metadata:
   annotations:
     capabilities: Basic Install
     categories: Database
-    containerImage: ghcr.io/smoketurner/k8s-postgres-operator:0.2.0
+    containerImage: ghcr.io/smoketurner/k8s-postgres-operator:2026.12.1
     description: |
       Manages PostgreSQL clusters using Spilo (Patroni + PostgreSQL + WAL-G)
       for high availability, with declarative database/role provisioning,

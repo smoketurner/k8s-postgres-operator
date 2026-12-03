@@ -10,9 +10,9 @@ A Kubernetes operator written in Rust that manages PostgreSQL clusters using Pat
 
 | Component | Minimum Version | Notes |
 |-----------|-----------------|-------|
-| Rust | 1.95+ | Edition 2024, MSRV enforced in `Cargo.toml` |
+| Rust | 1.100.1+ | Edition 2024, MSRV enforced in `Cargo.toml` |
 | Kubernetes | 1.35+ | Required for in-place resize, pod generation tracking |
-| kube-rs | 4.x | With k8s-openapi v1_36 (Kubernetes 1.36 native types, wire-compatible with 1.35+) |
+| kube-rs | 5.x | With k8s-openapi 0.29 v1_36 (Kubernetes 1.36 native types, wire-compatible with 1.35+) |
 | cert-manager | 1.0+ | Required for TLS certificate management |
 | Patroni | 3.0+ | Used via Spilo image |
 | PostgreSQL | 15, 16, 17, 18 | Supported versions in Spilo |

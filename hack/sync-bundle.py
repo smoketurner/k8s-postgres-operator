@@ -52,7 +52,7 @@ DEPLOY_SOURCES = {
 DEV_IMAGE = "localhost:32000/postgres-operator:latest"
 RELEASE_IMAGE_TEMPLATE = "ghcr.io/smoketurner/k8s-postgres-operator:{version}"
 
-VERSION = "0.2.0"
+VERSION = "2026.12.1"
 PACKAGE = "postgres-operator"
 CHANNEL = "alpha"
 

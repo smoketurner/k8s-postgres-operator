@@ -119,7 +119,7 @@ bundle-validate: ## Run `operator-sdk bundle validate` against the committed bun
 	@operator-sdk bundle validate ./bundle
 
 bundle-build: ## Build the OLM bundle container image (tag matches hack/sync-bundle.py)
-	@docker build -f bundle.Dockerfile -t postgres-operator-bundle:0.2.0 .
+	@docker build -f bundle.Dockerfile -t postgres-operator-bundle:2026.12.1 .
 
 ##@ Help
 
